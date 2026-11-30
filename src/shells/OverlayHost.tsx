@@ -29,7 +29,6 @@ export function OverlayHost() {
   const overlay = useAppStore((s) => s.overlay);
   const overlayGirlId = useAppStore((s) => s.overlayGirlId);
   const payBusy = useAppStore((s) => s.payBusy);
-  const ratedUs = useAppStore((s) => s.ratedUs);
   const close = useAppStore((s) => s.closeOverlay);
   const navigate = useNavigate();
   const [shown, setShown] = useState<Exclude<OverlayId, null> | null>(overlay);
@@ -100,11 +99,7 @@ export function OverlayHost() {
       ) : (
     <div className={`overlay-root${isBanner ? " is-toast" : " is-open"}${isSheet ? " is-sheet" : ""}${isReward3 ? " is-reward3" : ""}${leaving ? " is-leaving" : ""}`}>
       {isLiveHub ? <LazyContent><LiveHubUnlock /></LazyContent> : null}
-      {isBanner || isLiveHub ? null : shown === "rateUs" && !ratedUs ? (
-        <div className="overlay-mask" />
-      ) : (
-        <button className="overlay-mask" aria-label={t("common.close")} onClick={leaving ? undefined : close} />
-      )}
+      {isBanner || isLiveHub ? null : <div className="overlay-mask" />}
       {isLiveHub ? null : isSheet ? (
         <div className={`overlay-sheet ${leaving ? "is-out" : "is-in"}`} onAnimationEnd={onStageEnd}>
           {shown === "gift" ? <GiftSheet /> : null}
