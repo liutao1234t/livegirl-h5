@@ -29,6 +29,7 @@ export function OverlayHost() {
   const overlay = useAppStore((s) => s.overlay);
   const overlayGirlId = useAppStore((s) => s.overlayGirlId);
   const payBusy = useAppStore((s) => s.payBusy);
+  const ratedUs = useAppStore((s) => s.ratedUs);
   const close = useAppStore((s) => s.closeOverlay);
   const navigate = useNavigate();
   const [shown, setShown] = useState<Exclude<OverlayId, null> | null>(overlay);
@@ -99,7 +100,11 @@ export function OverlayHost() {
       ) : (
     <div className={`overlay-root${isBanner ? " is-toast" : " is-open"}${isSheet ? " is-sheet" : ""}${isReward3 ? " is-reward3" : ""}${leaving ? " is-leaving" : ""}`}>
       {isLiveHub ? <LazyContent><LiveHubUnlock /></LazyContent> : null}
-      {isBanner || isLiveHub ? null : <button className="overlay-mask" aria-label={t("common.close")} onClick={leaving ? undefined : close} />}
+      {isBanner || isLiveHub ? null : shown === "rateUs" && !ratedUs ? (
+        <div className="overlay-mask" />
+      ) : (
+        <button className="overlay-mask" aria-label={t("common.close")} onClick={leaving ? undefined : close} />
+      )}
       {isLiveHub ? null : isSheet ? (
         <div className={`overlay-sheet ${leaving ? "is-out" : "is-in"}`} onAnimationEnd={onStageEnd}>
           {shown === "gift" ? <GiftSheet /> : null}
@@ -771,7 +776,7 @@ function RateCard() {
   const ratedUs = useAppStore((s) => s.ratedUs);
   return (
     <div className="overlay-card is-rate" role="dialog" aria-labelledby="rate-title">
-      <OverlayClose variant="rate" />
+      {ratedUs ? <OverlayClose variant="rate" /> : null}
       <div className="rate-hero">
         <div className="rate-stars">
           <span className="icon-box rate-star is-l" style={{ width: 24, height: 23 }}>
@@ -808,20 +813,15 @@ function RateCard() {
             {t("common.close")}
           </button>
         ) : (
-          <>
-            <a
-              className="btn-primary press"
-              href={appStoreReviewUrl()}
-              onClick={() => {
-                window.setTimeout(() => useAppStore.getState().claimRate(), 400);
-              }}
-            >
-              {t("me.rateNow")}
-            </a>
-            <button className="overlay-later press" type="button" onClick={close}>
-              {t("rate.later")}
-            </button>
-          </>
+          <a
+            className="btn-primary press"
+            href={appStoreReviewUrl()}
+            onClick={() => {
+              window.setTimeout(() => useAppStore.getState().claimRate(), 400);
+            }}
+          >
+            {t("me.rateNow")}
+          </a>
         )}
       </div>
     </div>
